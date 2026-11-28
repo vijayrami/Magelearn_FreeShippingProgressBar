@@ -1,7 +1,6 @@
 # Magento 2 Free Shipping Progress Bar
 
 ## Description
-![Free Shipping Progress Bar](assets/admin.png)
 
 This Magento 2 module adds a free shipping progress bar to your Magento site's shopping cart to promote increased order value. The styles used were intended to allow for this module to be a drop-in feature for the luma theme or other themes based on it. All of the animations are CSS based and no javascript is used to limit overhead.
 
@@ -33,7 +32,7 @@ This module adds new fields to the Sales > Checkout section of your stores confi
 ### How to Configure
 To access this module's configuration, navigate to `Stores > Settings > Configuration > Sales > Checkout` then expand the `Shopping Cart` group.
 
-![Free Shipping Progress Bar Settings](https://i.postimg.cc/YCxh01N2/Annotate-a-local-image.png)
+![Free Shipping Progress Bar Settings](assets/admin.png)
 
 ### Settings Explanation
 
