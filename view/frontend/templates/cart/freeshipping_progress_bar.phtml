@@ -1,50 +1,70 @@
 <?php
-/**
- * Copyright © Chris Mallory All rights reserved.
- * See COPYING.txt for license details.
- */
+
 declare(strict_types=1);
 
 use Magelearn\FreeShippingProgressBar\ViewModel\Cart\ProgressBar;
+use Magento\Framework\Escaper;
 use Magento\Framework\View\Element\Template;
 
 /** @var Template $block */
+/** @var Escaper $escaper */
 /** @var ProgressBar $viewModel */
+
 $viewModel = $block->getData('viewModel');
 
 $shippingLabel = 'FREE SHIPPING';
+$isEligible = $viewModel->isFreeShippingEligible();
 
+$progressPercent = $viewModel->getFreeShippingCompletionPercent();
+$remainingAmount = $viewModel->getFreeShippingDifference();
+$minimumAmount = $viewModel->getFreeShippingMinValue();
+
+$progressColor = $viewModel->getProgressbarBackground();
+
+if (!preg_match('/\A[a-fA-F0-9]{6}\z/', $progressColor)) {
+    $progressColor = '00b052';
+}
+
+$progressPercent = min(100.0, max(0.0, $progressPercent));
+
+$background = sprintf(
+    'linear-gradient(to right, #%s 0%%, #%s %s%%, lightgreen)',
+    $progressColor,
+    $progressColor,
+    $progressPercent
+);
 ?>
 <div class="freeship-progress">
-    <?php if (!$viewModel->isFreeShippingEligible()): ?>
-        <?php
-        $freeshippingProgress = $viewModel->getFreeShippingCompletionPercent();
-		$freeshippingProgresscolor = $viewModel->getProgressbarBackground();
-        $background = "background: linear-gradient(to right, #".$freeshippingProgresscolor." 0%, #".$freeshippingProgresscolor." 
-            ". $freeshippingProgress . "%, lightgreen);";
-        if ($freeshippingProgress > 90) {
-            $background = "background: linear-gradient(to right, #".$freeshippingProgresscolor." 0%, #".$freeshippingProgresscolor." 95%, lightgreen);";
-        }
-        ?>
+    <?php if (!$isEligible): ?>
         <p class="upsell">
-        <?= /* @noEscape */ __(
-            'Add <span class="freeship-price">%1</span> more to get <span class="freeship-bold">%2!</span>',
-            $viewModel->getFormattedPrice($viewModel->getFreeShippingDifference()),
-            $shippingLabel
-        ) ?>
+            <?= /* @noEscape */ __(
+                'Add <span class="freeship-price">%1</span> more to get <span class="freeship-bold">%2!</span>',
+                $escaper->escapeHtml($viewModel->getFormattedPrice($remainingAmount)),
+                $escaper->escapeHtml($shippingLabel)
+            ) ?>
         </p>
+
         <div class="freeship-progress-bar-wrapper">
-            <span class="min"><?= /* @noEscape */ $viewModel->getFormattedPrice(0, 0) ?></span>
+            <span class="min">
+                <?= $escaper->escapeHtml($viewModel->getFormattedPrice(0, 0)) ?>
+            </span>
+
             <div class="freeship-progress-bar">
                 <div class="freeship-progress-bar-bg">
-                    <div class="freeship-progress-bar-fill freeship-progress-bar-progress"
-                         style="width: <?= /* @noEscape */ $viewModel->getFreeShippingCompletionPercent() ?>%;
-                         <?= /* @noEscape */ $background ?>">
-                    </div>
+                    <div
+                        class="freeship-progress-bar-fill freeship-progress-bar-progress"
+                        role="progressbar"
+                        aria-label="<?= $escaper->escapeHtmlAttr(__('Free shipping progress')) ?>"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="<?= $escaper->escapeHtmlAttr((string) $progressPercent) ?>"
+                        style="width: <?= $escaper->escapeHtmlAttr((string) $progressPercent) ?>%; <?= $escaper->escapeHtmlAttr($background) ?>"
+                    ></div>
                 </div>
             </div>
+
             <span class="max">
-                <?= /* @noEscape */ $viewModel->getFormattedPrice($viewModel->getFreeShippingMinValue(), 0) ?>
+                <?= $escaper->escapeHtml($viewModel->getFormattedPrice($minimumAmount, 0)) ?>
             </span>
         </div>
     <?php else: ?>
@@ -52,7 +72,7 @@ $shippingLabel = 'FREE SHIPPING';
             <p>
                 <?= /* @noEscape */ __(
                     'Your order is eligible for <span class="freeship-bold">%1!</span>',
-                    $shippingLabel
+                    $escaper->escapeHtml($shippingLabel)
                 ) ?>
             </p>
         </div>

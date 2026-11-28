@@ -13,11 +13,6 @@
             "name": "vijay rami"
         }
     ],
-    "minimum-stability": "dev",
-    "require": {
-        "magento/module-quote": "*",
-        "magento/module-checkout": "*"
-    },
     "autoload": {
         "files": [
             "registration.php"

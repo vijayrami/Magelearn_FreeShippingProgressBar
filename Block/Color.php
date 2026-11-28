@@ -1,23 +1,27 @@
 <?php
+
+declare(strict_types=1);
+
 namespace Magelearn\FreeShippingProgressBar\Block;
 
-class Color extends \Magento\Config\Block\System\Config\Form\Field
+use Magento\Config\Block\System\Config\Form\Field;
+use Magento\Framework\Data\Form\Element\AbstractElement;
+
+class Color extends Field
 {
-    public function __construct(
-        \Magento\Backend\Block\Template\Context $context,
-        array $data = []
-    ) {
-        parent::__construct($context, $data);
-    }
-    protected function _getElementHtml(\Magento\Framework\Data\Form\Element\AbstractElement $element)
+    protected function _getElementHtml(AbstractElement $element): String
     {
         $html = $element->getElementHtml();
-        $value = $element->getData('value');
-        $html .= '<script type="text/javascript">
-            require(["jquery"], function($) {
-                $(document).ready(function(e) {
-                    $("#' . $element->getHtmlId() . '").css("background-color", "#' . $value . '");
-                    $("#' . $element->getHtmlId() . '").colpick({
+        $elementId = json_encode($element->getHtmlId());
+        $value = preg_match('/\A[a-fA-F0-9]{6}\z/', (string) $element->getValue())
+            ? $element->getValue()
+            : '00b052';
+
+        $html .= '<script>
+            require(["jquery", "colpick"], function($) {
+                    var $input = $("#" + ' . $elementId . ');
+                    $input.css("background-color", "#' . $value . '");
+                    $input.colpick({
                         layout: "hex",
                         submit: 0,
                         colorScheme: "dark",
@@ -30,7 +34,6 @@ class Color extends \Magento\Config\Block\System\Config\Form\Field
                         $(this).colpickSetColor(this.value);
                     });
                 });
-            });
             </script>';
         return $html;
     }
